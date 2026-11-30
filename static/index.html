@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PyPixel Studio — Kode Python ke Gambar Pixel PNG</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-logo" aria-hidden="true">
+        <span></span><span></span><span></span><span></span>
+      </div>
+      <div>
+        <h1>PyPixel Studio</h1>
+        <p class="brand-sub">Ubah Kode Python menjadi Gambar Pixel &amp; Export PNG</p>
+      </div>
+    </div>
+
+    <div class="topbar-actions">
+      <a href="#panduan" class="btn btn-ghost">Ketentuan &amp; Cara Pemakaian</a>
+      <button id="btnRunTop" class="btn btn-primary" type="button" title="Jalankan Kode (Ctrl+Enter)">
+        &#9654; Jalankan Kode
+      </button>
+    </div>
+  </header>
+
+  <!-- Dimension Control Bar -->
+  <section class="size-bar" aria-label="Pengaturan Ukuran Kanvas">
+    <div class="size-inputs">
+      <span class="bar-label">Ukuran Kanvas (8–500 px):</span>
+      <label class="input-chip">
+        <span>Lebar</span>
+        <input id="inputWidth" type="number" min="8" max="500" value="16" />
+      </label>
+      <span class="times-sign">&times;</span>
+      <label class="input-chip">
+        <span>Tinggi</span>
+        <input id="inputHeight" type="number" min="8" max="500" value="16" />
+      </label>
+      <button id="btnSwapSize" class="btn btn-secondary btn-sm" type="button" title="Tukar Lebar &amp; Tinggi">
+        &#8644; Tukar
+      </button>
+      <button id="btnRandomSize" class="btn btn-accent btn-sm" type="button" title="Pilih ukuran acak antara 8x8 sampai 500x500">
+        &#127922; Ukuran Acak
+      </button>
+    </div>
+
+    <div class="size-presets" aria-label="Preset Ukuran">
+      <button class="preset-chip" data-w="8" data-h="8" type="button">8&times;8</button>
+      <button class="preset-chip active" data-w="16" data-h="16" type="button">16&times;16</button>
+      <button class="preset-chip" data-w="32" data-h="32" type="button">32&times;32</button>
+      <button class="preset-chip" data-w="50" data-h="100" type="button">50&times;100</button>
+      <button class="preset-chip" data-w="64" data-h="64" type="button">64&times;64</button>
+      <button class="preset-chip" data-w="128" data-h="128" type="button">128&times;128</button>
+      <button class="preset-chip" data-w="256" data-h="256" type="button">256&times;256</button>
+      <button class="preset-chip" data-w="500" data-h="500" type="button">500&times;500</button>
+    </div>
+  </section>
+
+  <!-- Main 2-Box Workspace -->
+  <main class="workspace">
+    <!-- BOX 1: Python Code Editor -->
+    <section class="studio-box" aria-label="Box 1: Kode Python">
+      <div class="box-header">
+        <div class="box-title-group">
+          <span class="box-badge">BOX 1</span>
+          <h2>Kode Python</h2>
+        </div>
+        <div class="box-controls">
+          <select id="exampleSelect" class="select-sm" aria-label="Pilih Contoh Kode">
+            <option value="heart">Contoh: Hati Pixel (16&times;16)</option>
+            <option value="sunset">Contoh: Sunset Pantai (50&times;100)</option>
+            <option value="invader">Contoh: Retro Alien (16&times;16)</option>
+            <option value="rainbow">Contoh: Spiral Pelangi (128&times;128)</option>
+            <option value="mandelbrot">Contoh: Fraktal Mandelbrot (256&times;256)</option>
+            <option value="checker">Contoh: Pola Gradien (500&times;500)</option>
+            <option value="blank">Kanvas Kosong</option>
+          </select>
+          <button id="btnClearCode" class="btn btn-ghost btn-sm" type="button">Reset</button>
+          <button id="btnRunBox" class="btn btn-primary btn-sm" type="button">&#9654; Render</button>
+        </div>
+      </div>
+
+      <!-- Full Color Picker & Palette Bar -->
+      <div class="color-studio">
+        <div class="color-picker-group">
+          <label class="color-label" title="Pilih warna apa saja (16.7 juta warna)">
+            <span>Warna Lengkap:</span>
+            <input id="colorPicker" type="color" value="#ff4d6d" />
+          </label>
+          <label class="alpha-label" title="Transparansi (Alpha 0 - 255)">
+            <span>Alpha</span>
+            <input id="alphaSlider" type="range" min="0" max="255" value="255" />
+            <span id="alphaValue" class="mono">255</span>
+          </label>
+          <button id="btnInsertHex" class="btn btn-secondary btn-xs mono" type="button" title="Sisipkan warna Hex ke kursor">
+            + "#ff4d6d"
+          </button>
+          <button id="btnInsertRgb" class="btn btn-secondary btn-xs mono" type="button" title="Sisipkan tuple RGB/RGBA ke kursor">
+            + (255, 77, 109)
+          </button>
+        </div>
+
+        <div class="palette-row" id="paletteSwatches" aria-label="Palet Warna Cepat"></div>
+      </div>
+
+      <!-- Code Editor with Line Numbers -->
+      <div class="editor-wrapper">
+        <div id="lineNumbers" class="line-numbers" aria-hidden="true">1</div>
+        <textarea
+          id="codeEditor"
+          class="code-editor"
+          spellcheck="false"
+          autocomplete="off"
+          autocapitalize="off"
+          placeholder="Tulis kode Python di sini..."
+        ></textarea>
+      </div>
+
+      <!-- Console / Error Output -->
+      <div class="console-panel" id="consolePanel">
+        <div class="console-header">
+          <span>Output &amp; Log Eksekusi</span>
+          <span id="execStatus" class="status-pill status-idle">Siap</span>
+        </div>
+        <pre id="consoleOutput" class="console-output">Klik "Jalankan Kode" atau tekan Ctrl+Enter untuk merender gambar pixel.</pre>
+      </div>
+    </section>
+
+    <!-- BOX 2: Pixel Art Output & PNG Download -->
+    <section class="studio-box" aria-label="Box 2: Hasil Gambar Pixel">
+      <div class="box-header">
+        <div class="box-title-group">
+          <span class="box-badge box-badge-green">BOX 2</span>
+          <h2>Hasil Gambar Pixel</h2>
+          <span id="dimBadge" class="dim-badge">16 &times; 16 px</span>
+        </div>
+        <div class="box-controls">
+          <select id="zoomSelect" class="select-sm" aria-label="Zoom Tampilan">
+            <option value="fit">Zoom: Fit</option>
+            <option value="1">Zoom: 1x</option>
+            <option value="2">Zoom: 2x</option>
+            <option value="4">Zoom: 4x</option>
+            <option value="8">Zoom: 8x</option>
+            <option value="16">Zoom: 16x</option>
+            <option value="24">Zoom: 24x</option>
+          </select>
+          <button id="btnGridToggle" class="btn btn-secondary btn-sm active" type="button" title="Tampilkan/Sembunyikan garis piksel">
+            Grid
+          </button>
+          <select id="bgSelect" class="select-sm" aria-label="Latar Belakang Preview">
+            <option value="checker">BG: Transparan</option>
+            <option value="dark">BG: Gelap</option>
+            <option value="light">BG: Terang</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Canvas Preview Viewport -->
+      <div class="preview-viewport bg-checker" id="previewViewport">
+        <div class="canvas-stage" id="canvasStage">
+          <canvas id="pixelCanvas" width="16" height="16"></canvas>
+          <canvas id="gridCanvas" width="16" height="16"></canvas>
+        </div>
+      </div>
+
+      <!-- Pixel Inspector & Stats -->
+      <div class="inspector-bar">
+        <div id="pixelInspector" class="inspector-info mono">
+          Arahkan kursor ke gambar untuk cek koordinat &amp; warna piksel
+        </div>
+        <div id="renderStats" class="render-stats mono">
+          Piksel terisi: 0 / 256
+        </div>
+      </div>
+
+      <!-- Prominent PNG Download Bar -->
+      <div class="export-bar">
+        <div class="export-fields">
+          <label class="export-field">
+            <span>Nama File:</span>
+            <input id="exportFilename" type="text" value="pixel-art-16x16.png" />
+          </label>
+          <label class="export-field">
+            <span>Skala Export PNG:</span>
+            <select id="exportScale">
+              <option value="1">1x (Ukuran Asli)</option>
+              <option value="4">4x (Tajam / Crisp)</option>
+              <option value="8" selected>8x (Tajam / Crisp)</option>
+              <option value="16">16x (Tajam / Crisp)</option>
+            </select>
+          </label>
+        </div>
+        <button id="btnDownloadPng" class="btn btn-download" type="button">
+          &#11015; Download PNG
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Usage Rules & Guide Section -->
+  <section id="panduan" class="guide-section">
+    <div class="guide-header">
+      <h2>Ketentuan &amp; Cara Pemakaian PyPixel Studio</h2>
+      <p>Panduan lengkap menulis kode Python untuk menghasilkan gambar pixel dan mengunduhnya sebagai file PNG.</p>
+    </div>
+
+    <div class="guide-tabs" role="tablist">
+      <button class="guide-tab active" data-tab="tab-cara" type="button">1. Cara Pemakaian</button>
+      <button class="guide-tab" data-tab="tab-api" type="button">2. Fungsi &amp; API Python</button>
+      <button class="guide-tab" data-tab="tab-warna" type="button">3. Format Warna Lengkap</button>
+      <button class="guide-tab" data-tab="tab-ketentuan" type="button">4. Ketentuan &amp; Batasan</button>
+    </div>
+
+    <div class="guide-content">
+      <div id="tab-cara" class="tab-pane active">
+        <ol class="steps-list">
+          <li>
+            <strong>Atur Ukuran Kanvas:</strong> Masukkan <em>Lebar</em> dan <em>Tinggi</em> pada bagian atas antara <code>8</code> sampai <code>500</code> piksel. Anda bisa memilih ukuran persegi (misal <code>16&times;16</code>, <code>500&times;500</code>), ukuran persegi panjang bebas (misal <code>50&times;100</code>, <code>120&times;45</code>), atau klik tombol <strong>Ukuran Acak</strong>.
+          </li>
+          <li>
+            <strong>Tulis Kode Python di Box 1:</strong> Gunakan fungsi seperti <code>set_pixel(x, y, warna)</code>, <code>fill(warna)</code>, <code>draw_rect(...)</code>, <code>draw_circle(...)</code>, <code>draw_sprite(...)</code>, atau akses langsung <code>canvas[y][x] = warna</code>. Variabel <code>WIDTH</code> dan <code>HEIGHT</code> otomatis mengikuti ukuran kanvas yang dipilih.
+          </li>
+          <li>
+            <strong>Gunakan Color Picker:</strong> Klik kotak warna di atas editor untuk memilih warna apa saja beserta transparansinya (Alpha), lalu klik tombol <code>+ "#hex"</code> atau <code>+ (r, g, b)</code> untuk langsung menyisipkannya ke dalam kode Python.
+          </li>
+          <li>
+            <strong>Render &amp; Periksa di Box 2:</strong> Tekan tombol <strong>Jalankan Kode</strong> (atau pintasan <code>Ctrl + Enter</code>). Gambar pixel akan langsung muncul di Box 2. Gunakan fitur <em>Zoom</em>, <em>Grid</em>, dan arahkan kursor ke kanvas untuk mengecek posisi <code>(x, y)</code> tiap piksel.
+          </li>
+          <li>
+            <strong>Download sebagai PNG:</strong> Pada bagian bawah Box 2, pilih skala export: gunakan <code>1x (Ukuran Asli)</code> jika ingin resolusi tepat sama dengan ukuran piksel (misal <code>50&times;100 px</code>), atau pilih <code>4x / 8x / 16x</code> agar gambar pixel tetap tajam dan tidak buram saat dibuka atau dibagikan. Lalu klik <strong>Download PNG</strong>.
+          </li>
+        </ol>
+      </div>
+
+      <div id="tab-api" class="tab-pane">
+        <div class="api-grid">
+          <div class="api-card">
+            <h3>Variabel &amp; Modul Bawaan</h3>
+            <ul>
+              <li><code>WIDTH</code>, <code>HEIGHT</code> — Lebar dan tinggi kanvas saat ini (8–500).</li>
+              <li><code>canvas[y][x] = warna</code> — Akses atau isi piksel baris <code>y</code>, kolom <code>x</code>.</li>
+              <li><code>math</code>, <code>random</code>, <code>colorsys</code> — Modul Python siap pakai tanpa perlu import (atau boleh di-import ulang).</li>
+              <li><code>pixels = [[...]]</code> — Opsional: Anda juga bisa mengisi list 2D bernama <code>pixels</code>.</li>
+            </ul>
+          </div>
+          <div class="api-card">
+            <h3>Fungsi Menggambar Piksel</h3>
+            <ul>
+              <li><code>set_pixel(x, y, warna)</code> — Mengisi 1 piksel di koordinat <code>(x, y)</code>.</li>
+              <li><code>get_pixel(x, y)</code> — Mengambil nilai <code>(r, g, b, a)</code> pada koordinat <code>(x, y)</code>.</li>
+              <li><code>fill(warna)</code> — Mewarnai seluruh kanvas dengan satu warna.</li>
+              <li><code>clear()</code> — Menghapus seluruh kanvas menjadi transparan.</li>
+              <li><code>draw_rect(x, y, w, h, warna, filled=True)</code> — Persegi panjang isi atau garis tepi.</li>
+              <li><code>draw_circle(cx, cy, r, warna, filled=True)</code> — Lingkaran di pusat <code>(cx, cy)</code>.</li>
+              <li><code>draw_line(x0, y0, x1, y1, warna)</code> — Garis lurus (algoritma Bresenham).</li>
+              <li><code>draw_sprite(pola, palet, x=0, y=0, scale=1)</code> — Menggambar sprite ASCII dari string/list.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div id="tab-warna" class="tab-pane">
+        <div class="api-grid">
+          <div class="api-card">
+            <h3>Semua Format Warna yang Didukung</h3>
+            <ul>
+              <li><strong>Hex String:</strong> <code>"#ff0055"</code>, <code>"#f05"</code>, atau dengan alpha <code>"#ff005580"</code>.</li>
+              <li><strong>Tuple RGB / RGBA:</strong> <code>(255, 120, 0)</code> atau <code>(255, 120, 0, 180)</code> (0–255).</li>
+              <li><strong>Fungsi Warna:</strong> <code>rgb(r, g, b)</code>, <code>rgba(r, g, b, a)</code>.</li>
+              <li><strong>HSV &amp; HSL:</strong> <code>hsv(h, s, v)</code> dan <code>hsl(h, s, l)</code> (<code>h</code> 0–360 atau 0.0–1.0, <code>s/v/l</code> 0.0–1.0).</li>
+              <li><strong>Gradasi Warna:</strong> <code>lerp_color(warna1, warna2, t)</code> dengan <code>t</code> dari <code>0.0</code> s/d <code>1.0</code>.</li>
+              <li><strong>140+ Nama Warna:</strong> <code>"red"</code>, <code>"crimson"</code>, <code>"gold"</code>, <code>"skyblue"</code>, <code>"rebeccapurple"</code>, <code>"transparent"</code>, dll. (cek kamus <code>COLORS</code>).</li>
+            </ul>
+          </div>
+          <div class="api-card">
+            <h3>Contoh Kode Warna Pelangi</h3>
+            <pre class="mini-code">for y in range(HEIGHT):
+    for x in range(WIDTH):
+        hue = (x / WIDTH) * 360
+        val = 1.0 - (y / HEIGHT) * 0.6
+        set_pixel(x, y, hsv(hue, 0.9, val))</pre>
+          </div>
+        </div>
+      </div>
+
+      <div id="tab-ketentuan" class="tab-pane">
+        <ul class="rules-list">
+          <li><strong>Rentang Ukuran:</strong> Lebar dan tinggi wajib berada di rentang <code>8</code> hingga <code>500</code> piksel. Ukuran di luar rentang akan otomatis disesuaikan atau ditolak.</li>
+          <li><strong>Koordinat Kanvas:</strong> Titik asal <code>(0, 0)</code> berada di pojok <strong>kiri atas</strong>. Nilai <code>x</code> valid adalah <code>0</code> sampai <code>WIDTH - 1</code>, dan <code>y</code> valid adalah <code>0</code> sampai <code>HEIGHT - 1</code>. Piksel di luar batas kanvas diabaikan secara aman agar loop tidak error.</li>
+          <li><strong>Batas Waktu Eksekusi:</strong> Setiap render memiliki batas waktu eksekusi maksimal <strong>6 detik</strong> untuk mencegah program macet akibat <em>infinite loop</em> (misalnya <code>while True:</code> tanpa henti).</li>
+          <li><strong>Batas Ukuran File PNG Export:</strong> Untuk menjaga performa browser saat export skala besar, resolusi akhir gambar PNG dibatasi maksimal <code>4000 &times; 4000</code> piksel (misalnya kanvas <code>500&times;500</code> dapat di-export hingga skala <code>8x</code>).</li>
+          <li><strong>Ketajaman Gambar Pixel:</strong> Proses pembesaran PNG menggunakan metode <em>Nearest-Neighbor</em> sehingga setiap kotak piksel tetap tajam tanpa efek buram (<em>anti-aliasing</em>).</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <script src="/app.js"></script>
+</body>
+</html>
